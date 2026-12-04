@@ -30,7 +30,7 @@ describe("tool registration", () => {
   const cases: Array<[string, (s: McpServer) => void, number]> = [
     ["catalog", registerCatalogTools, 10],
     ["scoped-controls", registerScopedControlTools, 15],
-    ["evidence", registerEvidenceTools, 42],
+    ["evidence", registerEvidenceTools, 45],
     ["risk", registerRiskTools, 19],
     ["vendors", registerVendorTools, 23],
     ["organization", registerOrganizationTools, 12],
@@ -79,9 +79,9 @@ describe("tool registration", () => {
     });
   }
 
-  it("total tool count equals 254", () => {
+  it("total tool count equals 257", () => {
     const server = makeMockServer();
     for (const [, register] of cases) register(server);
-    expect(server.tool).toHaveBeenCalledTimes(254);
+    expect(server.tool).toHaveBeenCalledTimes(257);
   });
 });

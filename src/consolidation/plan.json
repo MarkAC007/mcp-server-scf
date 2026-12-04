@@ -71,7 +71,7 @@
     "scf_evidence_read": {
       "group": "evidence",
       "title": "Evidence (read)",
-      "description": "Read evidence tracking: list records, one record with its in-scope requiring controls, requiring controls alone, gaps, health, upcoming, frequency health, maturity and upgrade guidance, suggestions.",
+      "description": "Read evidence: list records, one record with in-scope requiring controls, requiring controls alone, gaps, health, upcoming, frequency health, maturity and upgrade guidance, suggestions, task steps.",
       "methods": {
         "list": "scf_list_evidence",
         "get": "scf_get_evidence",
@@ -83,7 +83,8 @@
         "maturity_summary": "scf_get_evidence_maturity",
         "item_maturity": "scf_get_evidence_item_maturity",
         "upgrade_recommendations": "scf_get_evidence_upgrade_recommendations",
-        "suggestions": "scf_get_evidence_suggestions"
+        "suggestions": "scf_get_evidence_suggestions",
+        "task_steps": "scf_list_evidence_task_steps"
       }
     },
     "scf_evidence_write": {
@@ -124,11 +125,13 @@
     "scf_evidence_task_write": {
       "group": "evidence",
       "title": "Evidence Tasks (write)",
-      "description": "Manage evidence collection tasks (editor+): create one against a tracking record, update its fields, or mark it completed with notes. Pick with method.",
+      "description": "Manage evidence collection tasks (editor+): create one against a tracking record, update its fields, complete it with notes, or add and tick its checklist steps. Pick with method.",
       "methods": {
         "create": "scf_create_evidence_task",
         "update": "scf_update_evidence_task",
-        "complete": "scf_complete_evidence_task"
+        "complete": "scf_complete_evidence_task",
+        "add_step": "scf_add_evidence_task_step",
+        "tick_step": "scf_tick_evidence_task_step"
       }
     },
     "scf_assessment_read": {

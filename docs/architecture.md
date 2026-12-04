@@ -39,7 +39,7 @@ src/
 │                         is one platform operation and becomes a method.
 │   ├── catalog.ts        10 tools — read-only SCF reference data, risk and threat catalogs
 │   ├── scoped-controls.ts 15 tools — per-org implementation tracking, basis, materiality
-│   ├── evidence.ts       42 tools — CRUD, batch, tasks, files, health, AI
+│   ├── evidence.ts       45 tools — CRUD, batch, tasks, files, health, AI
 │   │                     assessments (per-file + windowed)
 │   ├── risk.ts           19 tools — risk register, scoring, acceptance, custom risks
 │   ├── vendors.ts        23 tools — TPRM, AI research, certifications,
@@ -70,7 +70,7 @@ src/
     └── errors.ts         ScfApiError + formatError + errorResult.
 ```
 
-Total: **254 operations across 17 domain files**, exposed as **47 tools** (46 from [`src/consolidation/plan.json`](../src/consolidation/plan.json) plus `scf_load_tools`); 26 are listed at startup and the rest load on demand. The per-domain docs live under [`docs/tools/`](tools/); the admission policy and the per-endpoint verdict table are in [`tool-scope.md`](tool-scope.md).
+Total: **257 operations across 17 domain files**, exposed as **47 tools** (46 from [`src/consolidation/plan.json`](../src/consolidation/plan.json) plus `scf_load_tools`); 26 are listed at startup and the rest load on demand. The per-domain docs live under [`docs/tools/`](tools/); the admission policy and the per-endpoint verdict table are in [`tool-scope.md`](tool-scope.md).
 
 ---
 

@@ -71,7 +71,7 @@ describe("the plan and the code agree", () => {
   it("places every original tool exactly once and exposes the planned surface", () => {
     const exposed = collectExposedTools();
     const originals = new Set(exposed.flatMap((t) => Object.values(t.methods)));
-    expect(originals.size).toBe(254);
+    expect(originals.size).toBe(257);
     expect(exposed.map((t) => t.name).sort()).toEqual(Object.keys(PLAN.tools).sort());
     expect(exposed).toHaveLength(46);
   });
