@@ -479,7 +479,7 @@ export function registerEvidenceTools(server: McpServer) {
 
   server.tool(
     "scf_list_evidence_tasks",
-    "List evidence collection tasks — the work queue showing what needs to be collected, by whom, and by when. Optionally filter by assignee or status.",
+    "List evidence collection tasks — the work queue showing what needs to be collected, by whom, and by when. Optionally filter by assignee or status. Name a task to people by its display_id (TSK-0142).",
     {
       org_id: z.string().uuid().optional().describe("Organization UUID — obtain from scf_list_organizations"),
       assignee: z.string().uuid().optional().describe("Filter by assigned user UUID"),
@@ -864,7 +864,10 @@ export function registerEvidenceTools(server: McpServer) {
     "scf_update_evidence_task",
     "Update an evidence collection task (write — editor role). Only passed fields change: due date, status, type, priority, title, description, notes, assignee, owning team.",
     {
-      task_id: z.string().uuid().describe("Evidence task UUID — obtain from scf_list_evidence_tasks"),
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
       due_date: z.string().optional().describe("Due date, YYYY-MM-DD"),
       title: z.string().optional().describe("Task title"),
       description: z.string().optional().describe("What has to be collected and how"),
@@ -895,7 +898,10 @@ export function registerEvidenceTools(server: McpServer) {
     "scf_complete_evidence_task",
     "Mark an evidence collection task completed (write — editor role). Sets status to completed and stamps the completion date; optional completion notes are stored with it.",
     {
-      task_id: z.string().uuid().describe("Evidence task UUID — obtain from scf_list_evidence_tasks"),
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
       completion_notes: z.string().optional().describe("Notes recorded on completion"),
     },
     { title: "Complete Evidence Task", readOnlyHint: false, destructiveHint: false },

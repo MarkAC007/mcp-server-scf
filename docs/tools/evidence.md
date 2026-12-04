@@ -148,7 +148,7 @@ Get the organization's evidence maturity summary: average maturity score, automa
 
 ## `scf_list_evidence_tasks`
 
-List evidence collection tasks — the work queue showing what needs to be collected, by whom, and by when. Optionally filter by assignee or status.
+List evidence collection tasks — the work queue showing what needs to be collected, by whom, and by when. Optionally filter by assignee or status. Name a task to people by its `display_id` (`TSK-0142`).
 
 | Parameter              | Type    | Required | Description                                                      |
 | ---------------------- | ------- | -------- | ---------------------------------------------------------------- |
@@ -405,18 +405,18 @@ Create a manual evidence collection task against a tracking record (write — ed
 
 Update an evidence collection task (write — editor role). Only passed fields change: due date, status, type, priority, title, description, notes, assignee, owning team.
 
-| Parameter          | Type   | Required | Description                                                              |
-| ------------------ | ------ | -------- | ------------------------------------------------------------------------ |
-| `task_id`          | string | Yes      | Evidence task UUID — get from `scf_list_evidence_tasks`                  |
-| `due_date`         | string | No       | Due date, `YYYY-MM-DD`                                                   |
-| `title`            | string | No       | Task title                                                               |
-| `description`      | string | No       | What has to be collected and how                                         |
-| `task_type`        | string | No       | `feasibility`, `setup`, `collection`, `review`, `documentation`, `issue` |
-| `priority`         | string | No       | `low`, `medium`, `high`, `critical`                                      |
-| `status`           | string | No       | `not_started`, `in_progress`, `completed`                                |
-| `assigned_user_id` | string | No       | Assignee UUID — get from `scf_list_members`                              |
-| `owning_team_id`   | string | No       | Owning team UUID — get from `scf_list_teams`                             |
-| `completion_notes` | string | No       | Notes recorded on completion                                             |
+| Parameter          | Type   | Required | Description                                                                                        |
+| ------------------ | ------ | -------- | -------------------------------------------------------------------------------------------------- |
+| `task_id`          | string | Yes      | Evidence task UUID (the task's `id`, not its `TSK-` short id) — get from `scf_list_evidence_tasks` |
+| `due_date`         | string | No       | Due date, `YYYY-MM-DD`                                                                             |
+| `title`            | string | No       | Task title                                                                                         |
+| `description`      | string | No       | What has to be collected and how                                                                   |
+| `task_type`        | string | No       | `feasibility`, `setup`, `collection`, `review`, `documentation`, `issue`                           |
+| `priority`         | string | No       | `low`, `medium`, `high`, `critical`                                                                |
+| `status`           | string | No       | `not_started`, `in_progress`, `completed`                                                          |
+| `assigned_user_id` | string | No       | Assignee UUID — get from `scf_list_members`                                                        |
+| `owning_team_id`   | string | No       | Owning team UUID — get from `scf_list_teams`                                                       |
+| `completion_notes` | string | No       | Notes recorded on completion                                                                       |
 
 ---
 
@@ -424,10 +424,10 @@ Update an evidence collection task (write — editor role). Only passed fields c
 
 Mark an evidence collection task completed (write — editor role). Sets status to `completed` and stamps the completion date; optional completion notes are stored with it.
 
-| Parameter          | Type   | Required | Description                                             |
-| ------------------ | ------ | -------- | ------------------------------------------------------- |
-| `task_id`          | string | Yes      | Evidence task UUID — get from `scf_list_evidence_tasks` |
-| `completion_notes` | string | No       | Notes recorded on completion                            |
+| Parameter          | Type   | Required | Description                                                                                        |
+| ------------------ | ------ | -------- | -------------------------------------------------------------------------------------------------- |
+| `task_id`          | string | Yes      | Evidence task UUID (the task's `id`, not its `TSK-` short id) — get from `scf_list_evidence_tasks` |
+| `completion_notes` | string | No       | Notes recorded on completion                                                                       |
 
 ---
 
