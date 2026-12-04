@@ -482,11 +482,11 @@ export function registerEvidenceTools(server: McpServer) {
     "List evidence collection tasks — the work queue showing what needs to be collected, by whom, and by when. Optionally filter by assignee or status. Name a task to people by its display_id (TSK-0142).",
     {
       org_id: z.string().uuid().optional().describe("Organization UUID — obtain from scf_list_organizations"),
-      assignee: z.string().uuid().optional().describe("Filter by assigned user UUID"),
+      assignee: z.string().uuid().optional().describe("Only tasks naming this person as assignee (user UUID)"),
       status: z
-        .enum(["not_started", "in_progress", "completed"])
+        .enum(["not_started", "in_progress", "completed", "wont_do"])
         .optional()
-        .describe("Filter by task status: not_started, in_progress or completed"),
+        .describe("Filter by task status: not_started, in_progress, completed or wont_do"),
       overdue_only: z.boolean().optional().describe("Only tasks past their due date"),
       assigned_to_me: z.boolean().optional().describe("Only tasks assigned to the caller"),
       evidence_tracking_id: z.string().uuid().optional().describe("Only tasks for one evidence tracking record"),
@@ -841,10 +841,17 @@ export function registerEvidenceTools(server: McpServer) {
         .describe("Task type (default collection)"),
       priority: z.enum(["low", "medium", "high", "critical"]).optional().describe("Priority (default medium)"),
       status: z
-        .enum(["not_started", "in_progress", "completed"])
+        .enum(["not_started", "in_progress", "completed", "wont_do"])
         .optional()
         .describe("Initial status (default not_started)"),
-      assigned_user_id: z.string().uuid().optional().describe("Assignee user UUID — obtain from scf_list_members"),
+      assigned_user_id: z
+        .string()
+        .uuid()
+        .nullable()
+        .optional()
+        .describe(
+          "Person doing the task, an org editor or admin (scf_list_members); omit or null leaves it with the owning team",
+        ),
       owning_team_id: z.string().uuid().optional().describe("Team that owns the task — obtain from scf_list_teams"),
     },
     { title: "Create Evidence Task", readOnlyHint: false, destructiveHint: false },
@@ -876,8 +883,18 @@ export function registerEvidenceTools(server: McpServer) {
         .optional()
         .describe("Task type"),
       priority: z.enum(["low", "medium", "high", "critical"]).optional().describe("Priority"),
-      status: z.enum(["not_started", "in_progress", "completed"]).optional().describe("Status"),
-      assigned_user_id: z.string().uuid().optional().describe("Assignee user UUID — obtain from scf_list_members"),
+      status: z
+        .enum(["not_started", "in_progress", "completed", "wont_do"])
+        .optional()
+        .describe("Status; wont_do closes the task without completing it"),
+      assigned_user_id: z
+        .string()
+        .uuid()
+        .nullable()
+        .optional()
+        .describe(
+          "Person doing the task, an org editor or admin (scf_list_members); null hands it back to the owning team",
+        ),
       owning_team_id: z.string().uuid().optional().describe("Team that owns the task — obtain from scf_list_teams"),
       completion_notes: z.string().optional().describe("Notes recorded on completion"),
     },
