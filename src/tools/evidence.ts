@@ -934,6 +934,76 @@ export function registerEvidenceTools(server: McpServer) {
   );
 
   // ---------------------------------------------------------------------------
+  // Evidence task checklist steps: read, add and tick. Rewording and removing a step stay in the UI.
+  // ---------------------------------------------------------------------------
+
+  server.tool(
+    "scf_list_evidence_task_steps",
+    "List a task's checklist steps in order: each step's id, text, whether it is ticked, and who ticked it and when. A task's checklist_total and checklist_done give the counts.",
+    {
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
+    },
+    { title: "List Evidence Task Steps", readOnlyHint: true },
+    async ({ task_id }) => {
+      try {
+        const client = getClient();
+        const data = await client.get(`/evidence-tasks/${task_id}/checklist`);
+        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.tool(
+    "scf_add_evidence_task_step",
+    "Add a checklist step to the end of a task's checklist (write — editor role). A task holds at most 50 steps; the platform refuses the 51st with 422.",
+    {
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
+      text: z.string().min(1).max(255).describe("What the step is, 1 to 255 characters"),
+    },
+    { title: "Add Evidence Task Step", readOnlyHint: false, destructiveHint: false },
+    async ({ task_id, text }) => {
+      try {
+        const client = getClient();
+        const data = await client.post(`/evidence-tasks/${task_id}/checklist`, { text });
+        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.tool(
+    "scf_tick_evidence_task_step",
+    "Tick or untick one checklist step of a task (write — editor role). Ticking records who and when; unticking clears both. Completing a task is never blocked by unticked steps.",
+    {
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
+      step_id: z.string().uuid().describe("Step UUID — obtain from scf_list_evidence_task_steps"),
+      done: z.boolean().describe("true ticks the step, false unticks it"),
+    },
+    { title: "Tick Evidence Task Step", readOnlyHint: false, destructiveHint: false },
+    async ({ task_id, step_id, done }) => {
+      try {
+        const client = getClient();
+        const data = await client.patch(`/evidence-tasks/${task_id}/checklist/${step_id}`, { done });
+        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  // ---------------------------------------------------------------------------
   // Evidence File Review & Deletion
   // ---------------------------------------------------------------------------
 
