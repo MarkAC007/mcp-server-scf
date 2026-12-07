@@ -479,14 +479,14 @@ export function registerEvidenceTools(server: McpServer) {
 
   server.tool(
     "scf_list_evidence_tasks",
-    "List evidence collection tasks — the work queue showing what needs to be collected, by whom, and by when. Optionally filter by assignee or status.",
+    "List evidence collection tasks — the work queue showing what needs to be collected, by whom, and by when. Optionally filter by assignee or status. Name a task to people by its display_id (TSK-0142).",
     {
       org_id: z.string().uuid().optional().describe("Organization UUID — obtain from scf_list_organizations"),
-      assignee: z.string().uuid().optional().describe("Filter by assigned user UUID"),
+      assignee: z.string().uuid().optional().describe("Only tasks naming this person as assignee (user UUID)"),
       status: z
-        .enum(["not_started", "in_progress", "completed"])
+        .enum(["not_started", "in_progress", "completed", "wont_do"])
         .optional()
-        .describe("Filter by task status: not_started, in_progress or completed"),
+        .describe("Filter by task status: not_started, in_progress, completed or wont_do"),
       overdue_only: z.boolean().optional().describe("Only tasks past their due date"),
       assigned_to_me: z.boolean().optional().describe("Only tasks assigned to the caller"),
       evidence_tracking_id: z.string().uuid().optional().describe("Only tasks for one evidence tracking record"),
@@ -841,10 +841,17 @@ export function registerEvidenceTools(server: McpServer) {
         .describe("Task type (default collection)"),
       priority: z.enum(["low", "medium", "high", "critical"]).optional().describe("Priority (default medium)"),
       status: z
-        .enum(["not_started", "in_progress", "completed"])
+        .enum(["not_started", "in_progress", "completed", "wont_do"])
         .optional()
         .describe("Initial status (default not_started)"),
-      assigned_user_id: z.string().uuid().optional().describe("Assignee user UUID — obtain from scf_list_members"),
+      assigned_user_id: z
+        .string()
+        .uuid()
+        .nullable()
+        .optional()
+        .describe(
+          "Person doing the task, an org editor or admin (scf_list_members); omit or null leaves it with the owning team",
+        ),
       owning_team_id: z.string().uuid().optional().describe("Team that owns the task — obtain from scf_list_teams"),
     },
     { title: "Create Evidence Task", readOnlyHint: false, destructiveHint: false },
@@ -864,7 +871,10 @@ export function registerEvidenceTools(server: McpServer) {
     "scf_update_evidence_task",
     "Update an evidence collection task (write — editor role). Only passed fields change: due date, status, type, priority, title, description, notes, assignee, owning team.",
     {
-      task_id: z.string().uuid().describe("Evidence task UUID — obtain from scf_list_evidence_tasks"),
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
       due_date: z.string().optional().describe("Due date, YYYY-MM-DD"),
       title: z.string().optional().describe("Task title"),
       description: z.string().optional().describe("What has to be collected and how"),
@@ -873,8 +883,18 @@ export function registerEvidenceTools(server: McpServer) {
         .optional()
         .describe("Task type"),
       priority: z.enum(["low", "medium", "high", "critical"]).optional().describe("Priority"),
-      status: z.enum(["not_started", "in_progress", "completed"]).optional().describe("Status"),
-      assigned_user_id: z.string().uuid().optional().describe("Assignee user UUID — obtain from scf_list_members"),
+      status: z
+        .enum(["not_started", "in_progress", "completed", "wont_do"])
+        .optional()
+        .describe("Status; wont_do closes the task without completing it"),
+      assigned_user_id: z
+        .string()
+        .uuid()
+        .nullable()
+        .optional()
+        .describe(
+          "Person doing the task, an org editor or admin (scf_list_members); null hands it back to the owning team",
+        ),
       owning_team_id: z.string().uuid().optional().describe("Team that owns the task — obtain from scf_list_teams"),
       completion_notes: z.string().optional().describe("Notes recorded on completion"),
     },
@@ -895,7 +915,10 @@ export function registerEvidenceTools(server: McpServer) {
     "scf_complete_evidence_task",
     "Mark an evidence collection task completed (write — editor role). Sets status to completed and stamps the completion date; optional completion notes are stored with it.",
     {
-      task_id: z.string().uuid().describe("Evidence task UUID — obtain from scf_list_evidence_tasks"),
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
       completion_notes: z.string().optional().describe("Notes recorded on completion"),
     },
     { title: "Complete Evidence Task", readOnlyHint: false, destructiveHint: false },
@@ -903,6 +926,76 @@ export function registerEvidenceTools(server: McpServer) {
       try {
         const client = getClient();
         const data = await client.post(`/evidence-tasks/${task_id}/complete`, undefined, { completion_notes });
+        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  // ---------------------------------------------------------------------------
+  // Evidence task checklist steps: read, add and tick. Rewording and removing a step stay in the UI.
+  // ---------------------------------------------------------------------------
+
+  server.tool(
+    "scf_list_evidence_task_steps",
+    "List a task's checklist steps in order: each step's id, text, whether it is ticked, and who ticked it and when. A task's checklist_total and checklist_done give the counts.",
+    {
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
+    },
+    { title: "List Evidence Task Steps", readOnlyHint: true },
+    async ({ task_id }) => {
+      try {
+        const client = getClient();
+        const data = await client.get(`/evidence-tasks/${task_id}/checklist`);
+        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.tool(
+    "scf_add_evidence_task_step",
+    "Add a checklist step to the end of a task's checklist (write — editor role). A task holds at most 50 steps; the platform refuses the 51st with 422.",
+    {
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
+      text: z.string().min(1).max(255).describe("What the step is, 1 to 255 characters"),
+    },
+    { title: "Add Evidence Task Step", readOnlyHint: false, destructiveHint: false },
+    async ({ task_id, text }) => {
+      try {
+        const client = getClient();
+        const data = await client.post(`/evidence-tasks/${task_id}/checklist`, { text });
+        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.tool(
+    "scf_tick_evidence_task_step",
+    "Tick or untick one checklist step of a task (write — editor role). Ticking records who and when; unticking clears both. Completing a task is never blocked by unticked steps.",
+    {
+      task_id: z
+        .string()
+        .uuid()
+        .describe("Evidence task UUID (the task's id, not its TSK- short id) — obtain from scf_list_evidence_tasks"),
+      step_id: z.string().uuid().describe("Step UUID — obtain from scf_list_evidence_task_steps"),
+      done: z.boolean().describe("true ticks the step, false unticks it"),
+    },
+    { title: "Tick Evidence Task Step", readOnlyHint: false, destructiveHint: false },
+    async ({ task_id, step_id, done }) => {
+      try {
+        const client = getClient();
+        const data = await client.patch(`/evidence-tasks/${task_id}/checklist/${step_id}`, { done });
         return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
       } catch (error) {
         return errorResult(error);

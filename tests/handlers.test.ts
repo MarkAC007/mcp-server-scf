@@ -108,6 +108,51 @@ describe("handlers translate tool arguments into the platform's routes", () => {
     });
   });
 
+  it("the task step tools read, add and tick on the task's checklist routes", async () => {
+    const h = handlersOf(registerEvidenceTools);
+    const STEP = "22222222-2222-4222-8222-222222222222";
+    await h.get("scf_list_evidence_task_steps")!({ task_id: ID });
+    await h.get("scf_add_evidence_task_step")!({ task_id: ID, text: "Request current reports" });
+    await h.get("scf_tick_evidence_task_step")!({ task_id: ID, step_id: STEP, done: true });
+    await h.get("scf_tick_evidence_task_step")!({ task_id: ID, step_id: STEP, done: false });
+    expect(calls.map((c) => [c.method, c.path, c.body])).toEqual([
+      ["GET", `/evidence-tasks/${ID}/checklist`, undefined],
+      ["POST", `/evidence-tasks/${ID}/checklist`, { text: "Request current reports" }],
+      ["PATCH", `/evidence-tasks/${ID}/checklist/${STEP}`, { done: true }],
+      ["PATCH", `/evidence-tasks/${ID}/checklist/${STEP}`, { done: false }],
+    ]);
+  });
+
+  it("the combined tools carry the step methods: read on scf_evidence_read, add and tick on scf_evidence_task_write", async () => {
+    const STEP = "22222222-2222-4222-8222-222222222222";
+    const tools = collectExposedTools();
+    const read = tools.find((t) => t.name === "scf_evidence_read")!;
+    const write = tools.find((t) => t.name === "scf_evidence_task_write")!;
+    await read.handler({ method: "task_steps", task_id: ID });
+    await write.handler({ method: "add_step", task_id: ID, text: "Check audit period" });
+    await write.handler({ method: "tick_step", task_id: ID, step_id: STEP, done: true });
+    expect(calls.map((c) => [c.method, c.path, c.body])).toEqual([
+      ["GET", `/evidence-tasks/${ID}/checklist`, undefined],
+      ["POST", `/evidence-tasks/${ID}/checklist`, { text: "Check audit period" }],
+      ["PATCH", `/evidence-tasks/${ID}/checklist/${STEP}`, { done: true }],
+    ]);
+    // A tick that does not say which way is refused before any request.
+    const refused = await write.handler({ method: "tick_step", task_id: ID, step_id: STEP });
+    expect(refused.isError).toBe(true);
+    expect(calls).toHaveLength(3);
+    expect(read.annotations.readOnlyHint).toBe(true);
+    expect(write.annotations.destructiveHint).toBe(false);
+  });
+
+  it("no task step tool removes or rewords a step", () => {
+    const names = [...handlersOf(registerEvidenceTools).keys()].filter((n) => n.includes("task_step"));
+    expect(names.sort()).toEqual([
+      "scf_add_evidence_task_step",
+      "scf_list_evidence_task_steps",
+      "scf_tick_evidence_task_step",
+    ]);
+  });
+
   it("scf_list_vendor_action_items switches route on vendor_id", async () => {
     const h = handlersOf(registerVendorTools).get("scf_list_vendor_action_items")!;
     await h({ org_id: ORG, vendor_id: ID, status: "open" });

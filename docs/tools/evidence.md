@@ -8,19 +8,19 @@ Source: [`src/tools/evidence.ts`](../../src/tools/evidence.ts).
 
 > **Tool surface (v4).** The operations below are exposed as the following tools; pass the operation as `method`. Groups not in the core set appear after `scf_load_tools`. Full mapping: [`migration-consolidation.md`](../migration-consolidation.md).
 >
-> - `scf_evidence_read` (core): `list` = `scf_list_evidence`, `get` = `scf_get_evidence`, `requiring_controls` = `scf_get_evidence_requiring_controls`, `gaps` = `scf_list_evidence_gaps`, `health` = `scf_get_evidence_health`, `upcoming` = `scf_get_upcoming_evidence`, `frequency_health` = `scf_get_frequency_health`, `maturity_summary` = `scf_get_evidence_maturity`, `item_maturity` = `scf_get_evidence_item_maturity`, `upgrade_recommendations` = `scf_get_evidence_upgrade_recommendations`, `suggestions` = `scf_get_evidence_suggestions`
+> - `scf_evidence_read` (core): `list` = `scf_list_evidence`, `get` = `scf_get_evidence`, `requiring_controls` = `scf_get_evidence_requiring_controls`, `gaps` = `scf_list_evidence_gaps`, `health` = `scf_get_evidence_health`, `upcoming` = `scf_get_upcoming_evidence`, `frequency_health` = `scf_get_frequency_health`, `maturity_summary` = `scf_get_evidence_maturity`, `item_maturity` = `scf_get_evidence_item_maturity`, `upgrade_recommendations` = `scf_get_evidence_upgrade_recommendations`, `suggestions` = `scf_get_evidence_suggestions`, `task_steps` = `scf_list_evidence_task_steps`
 > - `scf_evidence_write` (core): `create` = `scf_create_evidence`, `update` = `scf_update_evidence`, `batch_update` = `scf_batch_update_evidence`
 > - `scf_evidence_file_read` (core): `list` = `scf_list_evidence_files`, `get` = `scf_get_evidence_file`, `validation` = `scf_get_evidence_validation`, `validation_summary` = `scf_get_evidence_validation_summary`
 > - `scf_evidence_file_write` (core): `review` = `scf_review_evidence_file`, `revalidate` = `scf_revalidate_evidence_file`, `delete` = `scf_delete_evidence_file`
 > - `scf_list_evidence_tasks` — unchanged (core)
-> - `scf_evidence_task_write` (core): `create` = `scf_create_evidence_task`, `update` = `scf_update_evidence_task`, `complete` = `scf_complete_evidence_task`
+> - `scf_evidence_task_write` (core): `create` = `scf_create_evidence_task`, `update` = `scf_update_evidence_task`, `complete` = `scf_complete_evidence_task`, `add_step` = `scf_add_evidence_task_step`, `tick_step` = `scf_tick_evidence_task_step`
 > - `scf_assessment_read` (core): `file_assessment` = `scf_get_evidence_assessment`, `file_summary` = `scf_get_evidence_assessment_summary`, `review_queue` = `scf_get_assessment_review_queue`, `list_windows` = `scf_list_window_assessments`, `window` = `scf_get_window_assessment`, `window_versions` = `scf_get_window_assessment_versions`, `window_summary` = `scf_get_window_assessment_summary`, `control_composite` = `scf_get_control_assessment_composite`, `list_control_composites` = `scf_list_control_assessment_composites`
 > - `scf_assessment_write` (core): `assess_file` = `scf_trigger_evidence_assessment`, `assess_files_bulk` = `scf_bulk_assess_evidence`, `review_file_verdict` = `scf_review_evidence_assessment`, `assess_window` = `scf_trigger_window_assessment`, `assess_windows_bulk` = `scf_bulk_assess_windows`, `refresh_stale_windows` = `scf_refresh_stale_window_assessments`, `review_window` = `scf_review_window_assessment`, `review_window_verdict` = `scf_review_window_assessment_verdict`
 
-The 42 tools in this domain split into eight concerns:
+The 45 tools in this domain split into eight concerns:
 
 1. **CRUD & scope** — `scf_list_evidence`, `scf_get_evidence`, `scf_get_evidence_requiring_controls`, `scf_create_evidence`, `scf_update_evidence`, `scf_batch_update_evidence`, `scf_get_evidence_maturity`
-2. **Tasks** — `scf_list_evidence_tasks`, `scf_create_evidence_task`, `scf_update_evidence_task`, `scf_complete_evidence_task`
+2. **Tasks** — `scf_list_evidence_tasks`, `scf_create_evidence_task`, `scf_update_evidence_task`, `scf_complete_evidence_task`, `scf_list_evidence_task_steps`, `scf_add_evidence_task_step`, `scf_tick_evidence_task_step`
 3. **Files** — `scf_list_evidence_files`, `scf_get_evidence_file`, `scf_review_evidence_file`, `scf_delete_evidence_file`
 4. **Validation** — `scf_get_evidence_validation`, `scf_revalidate_evidence_file`, `scf_get_evidence_validation_summary`
 5. **Per-file AI assessment** — `scf_trigger_evidence_assessment`, `scf_get_evidence_assessment`, `scf_bulk_assess_evidence`, `scf_get_evidence_assessment_summary`, `scf_get_assessment_review_queue` (both tiers), `scf_review_evidence_assessment`
@@ -148,16 +148,16 @@ Get the organization's evidence maturity summary: average maturity score, automa
 
 ## `scf_list_evidence_tasks`
 
-List evidence collection tasks — the work queue showing what needs to be collected, by whom, and by when. Optionally filter by assignee or status.
+List evidence collection tasks — the work queue showing what needs to be collected, by whom, and by when. Optionally filter by assignee or status. Name a task to people by its `display_id` (`TSK-0142`).
 
-| Parameter              | Type    | Required | Description                                                      |
-| ---------------------- | ------- | -------- | ---------------------------------------------------------------- |
-| `org_id`               | string  | No       | Organization ID (UUID)                                           |
-| `assignee`             | string  | No       | Filter by assigned user UUID                                     |
-| `status`               | string  | No       | Filter by task status: `not_started`, `in_progress`, `completed` |
-| `overdue_only`         | boolean | No       | Only tasks past their due date                                   |
-| `assigned_to_me`       | boolean | No       | Only tasks assigned to the caller                                |
-| `evidence_tracking_id` | string  | No       | Only tasks for one evidence tracking record                      |
+| Parameter              | Type    | Required | Description                                                                 |
+| ---------------------- | ------- | -------- | --------------------------------------------------------------------------- |
+| `org_id`               | string  | No       | Organization ID (UUID)                                                      |
+| `assignee`             | string  | No       | Only tasks naming this person as assignee (user UUID)                       |
+| `status`               | string  | No       | Filter by task status: `not_started`, `in_progress`, `completed`, `wont_do` |
+| `overdue_only`         | boolean | No       | Only tasks past their due date                                              |
+| `assigned_to_me`       | boolean | No       | Only tasks assigned to the caller                                           |
+| `evidence_tracking_id` | string  | No       | Only tasks for one evidence tracking record                                 |
 
 ---
 
@@ -387,17 +387,17 @@ Create or update up to 500 evidence tracking records in one transaction (write �
 
 Create a manual evidence collection task against a tracking record (write — editor role). Due date and `evidence_tracking_id` are required; status defaults to `not_started`, priority to `medium`.
 
-| Parameter              | Type   | Required | Description                                                                                     |
-| ---------------------- | ------ | -------- | ----------------------------------------------------------------------------------------------- |
-| `evidence_tracking_id` | string | Yes      | Tracking record UUID (the `id` from `scf_list_evidence`, not the `E-xxx` catalog ID)            |
-| `due_date`             | string | Yes      | Due date, `YYYY-MM-DD`                                                                          |
-| `title`                | string | No       | Task title                                                                                      |
-| `description`          | string | No       | What has to be collected and how                                                                |
-| `task_type`            | string | No       | `feasibility`, `setup`, `collection`, `review`, `documentation`, `issue` (default `collection`) |
-| `priority`             | string | No       | `low`, `medium`, `high`, `critical` (default `medium`)                                          |
-| `status`               | string | No       | `not_started`, `in_progress`, `completed` (default `not_started`)                               |
-| `assigned_user_id`     | string | No       | Assignee UUID — get from `scf_list_members`                                                     |
-| `owning_team_id`       | string | No       | Owning team UUID — get from `scf_list_teams`                                                    |
+| Parameter              | Type   | Required | Description                                                                                                       |
+| ---------------------- | ------ | -------- | ----------------------------------------------------------------------------------------------------------------- |
+| `evidence_tracking_id` | string | Yes      | Tracking record UUID (the `id` from `scf_list_evidence`, not the `E-xxx` catalog ID)                              |
+| `due_date`             | string | Yes      | Due date, `YYYY-MM-DD`                                                                                            |
+| `title`                | string | No       | Task title                                                                                                        |
+| `description`          | string | No       | What has to be collected and how                                                                                  |
+| `task_type`            | string | No       | `feasibility`, `setup`, `collection`, `review`, `documentation`, `issue` (default `collection`)                   |
+| `priority`             | string | No       | `low`, `medium`, `high`, `critical` (default `medium`)                                                            |
+| `status`               | string | No       | `not_started`, `in_progress`, `completed`, `wont_do` (default `not_started`)                                      |
+| `assigned_user_id`     | string | No       | Person doing the task, an org editor or admin (`scf_list_members`); omit or `null` leaves it with the owning team |
+| `owning_team_id`       | string | No       | Owning team UUID — get from `scf_list_teams`                                                                      |
 
 ---
 
@@ -405,18 +405,18 @@ Create a manual evidence collection task against a tracking record (write — ed
 
 Update an evidence collection task (write — editor role). Only passed fields change: due date, status, type, priority, title, description, notes, assignee, owning team.
 
-| Parameter          | Type   | Required | Description                                                              |
-| ------------------ | ------ | -------- | ------------------------------------------------------------------------ |
-| `task_id`          | string | Yes      | Evidence task UUID — get from `scf_list_evidence_tasks`                  |
-| `due_date`         | string | No       | Due date, `YYYY-MM-DD`                                                   |
-| `title`            | string | No       | Task title                                                               |
-| `description`      | string | No       | What has to be collected and how                                         |
-| `task_type`        | string | No       | `feasibility`, `setup`, `collection`, `review`, `documentation`, `issue` |
-| `priority`         | string | No       | `low`, `medium`, `high`, `critical`                                      |
-| `status`           | string | No       | `not_started`, `in_progress`, `completed`                                |
-| `assigned_user_id` | string | No       | Assignee UUID — get from `scf_list_members`                              |
-| `owning_team_id`   | string | No       | Owning team UUID — get from `scf_list_teams`                             |
-| `completion_notes` | string | No       | Notes recorded on completion                                             |
+| Parameter          | Type   | Required | Description                                                                                                 |
+| ------------------ | ------ | -------- | ----------------------------------------------------------------------------------------------------------- |
+| `task_id`          | string | Yes      | Evidence task UUID (the task's `id`, not its `TSK-` short id) — get from `scf_list_evidence_tasks`          |
+| `due_date`         | string | No       | Due date, `YYYY-MM-DD`                                                                                      |
+| `title`            | string | No       | Task title                                                                                                  |
+| `description`      | string | No       | What has to be collected and how                                                                            |
+| `task_type`        | string | No       | `feasibility`, `setup`, `collection`, `review`, `documentation`, `issue`                                    |
+| `priority`         | string | No       | `low`, `medium`, `high`, `critical`                                                                         |
+| `status`           | string | No       | `not_started`, `in_progress`, `completed`, `wont_do` (closes the task without completing it)                |
+| `assigned_user_id` | string | No       | Person doing the task, an org editor or admin (`scf_list_members`); `null` hands it back to the owning team |
+| `owning_team_id`   | string | No       | Owning team UUID — get from `scf_list_teams`                                                                |
+| `completion_notes` | string | No       | Notes recorded on completion                                                                                |
 
 ---
 
@@ -424,10 +424,45 @@ Update an evidence collection task (write — editor role). Only passed fields c
 
 Mark an evidence collection task completed (write — editor role). Sets status to `completed` and stamps the completion date; optional completion notes are stored with it.
 
-| Parameter          | Type   | Required | Description                                             |
-| ------------------ | ------ | -------- | ------------------------------------------------------- |
-| `task_id`          | string | Yes      | Evidence task UUID — get from `scf_list_evidence_tasks` |
-| `completion_notes` | string | No       | Notes recorded on completion                            |
+| Parameter          | Type   | Required | Description                                                                                        |
+| ------------------ | ------ | -------- | -------------------------------------------------------------------------------------------------- |
+| `task_id`          | string | Yes      | Evidence task UUID (the task's `id`, not its `TSK-` short id) — get from `scf_list_evidence_tasks` |
+| `completion_notes` | string | No       | Notes recorded on completion                                                                       |
+
+---
+
+## `scf_list_evidence_task_steps`
+
+List a task's checklist steps in order: each step's id, text, whether it is ticked, and who ticked it and when. A task's `checklist_total` and `checklist_done` give the counts.
+
+| Parameter | Type   | Required | Description                                                                                        |
+| --------- | ------ | -------- | -------------------------------------------------------------------------------------------------- |
+| `task_id` | string | Yes      | Evidence task UUID (the task's `id`, not its `TSK-` short id) — get from `scf_list_evidence_tasks` |
+
+---
+
+## `scf_add_evidence_task_step`
+
+Add a checklist step to the end of a task's checklist (write — editor role). A task holds at most 50 steps; the platform refuses the 51st with 422.
+
+| Parameter | Type   | Required | Description                                                                                        |
+| --------- | ------ | -------- | -------------------------------------------------------------------------------------------------- |
+| `task_id` | string | Yes      | Evidence task UUID (the task's `id`, not its `TSK-` short id) — get from `scf_list_evidence_tasks` |
+| `text`    | string | Yes      | What the step is, 1 to 255 characters                                                              |
+
+---
+
+## `scf_tick_evidence_task_step`
+
+Tick or untick one checklist step of a task (write — editor role). Ticking records who and when; unticking clears both. Completing a task is never blocked by unticked steps.
+
+Rewording and removing a step are done in the platform's task page; there is no tool for either.
+
+| Parameter | Type    | Required | Description                                                                                        |
+| --------- | ------- | -------- | -------------------------------------------------------------------------------------------------- |
+| `task_id` | string  | Yes      | Evidence task UUID (the task's `id`, not its `TSK-` short id) — get from `scf_list_evidence_tasks` |
+| `step_id` | string  | Yes      | Step UUID — get from `scf_list_evidence_task_steps`                                                |
+| `done`    | boolean | Yes      | `true` ticks the step, `false` unticks it                                                          |
 
 ---
 
