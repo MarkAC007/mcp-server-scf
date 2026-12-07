@@ -2,7 +2,25 @@
   {
     "advisory": "GHSA-mrhx-c7xc-m3w5",
     "package": "zod",
-    "reason": "Reached only through devDependency @anthropic-ai/mcpb@2.1.2 (the latest release), which pins its own nested zod@3.x copy under node_modules/@anthropic-ai/mcpb/node_modules/zod; npm audit offers no fix because no mcpb release depends on a patched zod. The flaw is memory exhaustion while validating oversized constrained collections; the nested copy only validates the local manifest.json when scripts/build-mcpb.sh packs the .mcpb bundle, and is not shipped in the published package or the bundle. The server itself resolves zod@4.6.7, which is patched. Re-check for an @anthropic-ai/mcpb release on zod 4 before this expires; extend only with a fresh date and reason.",
-    "expires": "2026-12-02"
+    "reason": "Reached only through devDependency @anthropic-ai/mcpb@2.1.2, which pins its own nested zod@3.x copy under node_modules/@anthropic-ai/mcpb/node_modules/zod; npm audit offers no fix. Re-checked 2026-12-05: 2.1.2 is still the latest mcpb release and still declares zod ^3.25.67, and the zod 3 line ends at 3.25.76, which is unpatched (the fix is 4.6.6). The flaw is memory exhaustion while validating oversized constrained collections; the nested copy only validates the local manifest.json when scripts/build-mcpb.sh packs the .mcpb bundle, and is not shipped in the published package or the bundle. The server itself resolves zod@4.6.7, which is patched. Re-check for an @anthropic-ai/mcpb release on zod 4 before this expires; extend only with a fresh date and reason.",
+    "expires": "2027-01-05"
+  },
+  {
+    "advisory": "GHSA-ghv9-86vm-4v8m",
+    "package": "cross-spawn",
+    "reason": "Command injection on Windows when spawning batch files (critical, fixed in 7.1.0). cross-spawn 7.0.6 is in the tree through @modelcontextprotocol/sdk (used only by its client/stdio.js, StdioClientTransport) and through devDependency eslint. This server imports only server/stdio.js and server/streamableHttp.js and never spawns a process, and the flaw needs Windows and attacker-influenced spawn arguments, so the published package does not reach it. The fix is not yet installable: 7.1.1 was published 2026-11-28T23:09Z and 7.1.2 on 2026-11-29T03:57Z, inside the 7-day release-age cooldown (~/.npmrc min-release-age) until 2026-12-06. Upgrade cross-spawn to the newest 7.x the cooldown admits on or after 2026-12-06 and delete this entry; do not extend it.",
+    "expires": "2026-12-12"
+  },
+  {
+    "advisory": "GHSA-m6qr-m48x-3xhh",
+    "package": "cross-spawn",
+    "reason": "Argument injection on Windows via backslashes before a double quote (high, fixed in 7.1.0). cross-spawn 7.0.6 is in the tree through @modelcontextprotocol/sdk (used only by its client/stdio.js, StdioClientTransport) and through devDependency eslint. This server imports only server/stdio.js and server/streamableHttp.js and never spawns a process, and the flaw needs Windows and attacker-influenced spawn arguments, so the published package does not reach it. The fix is not yet installable: 7.1.1 was published 2026-11-28T23:09Z and 7.1.2 on 2026-11-29T03:57Z, inside the 7-day release-age cooldown (~/.npmrc min-release-age) until 2026-12-06. Upgrade cross-spawn to the newest 7.x the cooldown admits on or after 2026-12-06 and delete this entry; do not extend it.",
+    "expires": "2026-12-12"
+  },
+  {
+    "advisory": "GHSA-w3gc-668g-rf8f",
+    "package": "cross-spawn",
+    "reason": "Command injection on Windows when the command is not a plain program name or path (high, fixed in 7.1.1). cross-spawn 7.0.6 is in the tree through @modelcontextprotocol/sdk (used only by its client/stdio.js, StdioClientTransport) and through devDependency eslint. This server imports only server/stdio.js and server/streamableHttp.js and never spawns a process, and the flaw needs Windows and attacker-influenced spawn arguments, so the published package does not reach it. The fix is not yet installable: 7.1.1 was published 2026-11-28T23:09Z and 7.1.2 on 2026-11-29T03:57Z, inside the 7-day release-age cooldown (~/.npmrc min-release-age) until 2026-12-06. Upgrade cross-spawn to the newest 7.x the cooldown admits on or after 2026-12-06 and delete this entry; do not extend it.",
+    "expires": "2026-12-12"
   }
 ]

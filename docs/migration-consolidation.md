@@ -77,6 +77,7 @@ Grouped by exposed tool. _Core_ groups are loaded at startup; the rest load thro
 | `item_maturity`           | `scf_get_evidence_item_maturity`           | `GET /organizations/{…}/evidence/{…}/maturity`                |
 | `upgrade_recommendations` | `scf_get_evidence_upgrade_recommendations` | `GET /organizations/{…}/evidence/{…}/upgrade-recommendations` |
 | `suggestions`             | `scf_get_evidence_suggestions`             | `GET /organizations/{…}/evidence/{…}/suggestions`             |
+| `task_steps`              | `scf_list_evidence_task_steps`             | `GET /evidence-tasks/{…}/checklist`                           |
 
 ### `scf_evidence_write` (group `evidence`, core)
 
@@ -109,11 +110,13 @@ Unchanged: same name, no `method` parameter.
 
 ### `scf_evidence_task_write` (group `evidence`, core)
 
-| `method`   | Was                          | Route                               |
-| ---------- | ---------------------------- | ----------------------------------- |
-| `create`   | `scf_create_evidence_task`   | `POST /evidence-tasks`              |
-| `update`   | `scf_update_evidence_task`   | `PATCH /evidence-tasks/{…}`         |
-| `complete` | `scf_complete_evidence_task` | `POST /evidence-tasks/{…}/complete` |
+| `method`    | Was                           | Route                                     |
+| ----------- | ----------------------------- | ----------------------------------------- |
+| `create`    | `scf_create_evidence_task`    | `POST /evidence-tasks`                    |
+| `update`    | `scf_update_evidence_task`    | `PATCH /evidence-tasks/{…}`               |
+| `complete`  | `scf_complete_evidence_task`  | `POST /evidence-tasks/{…}/complete`       |
+| `add_step`  | `scf_add_evidence_task_step`  | `POST /evidence-tasks/{…}/checklist`      |
+| `tick_step` | `scf_tick_evidence_task_step` | `PATCH /evidence-tasks/{…}/checklist/{…}` |
 
 ### `scf_assessment_read` (group `assessments`, core)
 
