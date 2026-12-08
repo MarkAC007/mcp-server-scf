@@ -3,8 +3,8 @@
   "core_groups": ["catalog", "controls", "evidence", "assessments", "risk", "vendors", "systems", "organization"],
   "groups": {
     "catalog": "SCF reference catalog: controls, domains, frameworks, assessment objectives, evidence definitions, risk and threat catalogs (no org)",
-    "controls": "The organization's control scope: scoping, implementation status, maturity, basis, materiality, procedures",
-    "evidence": "Evidence tracking records, files, validation, tasks, collection health and maturity guidance",
+    "controls": "The organization's control scope: scoping, implementation status, maturity, basis, materiality",
+    "evidence": "Evidence tracking records, files, validation, tasks, linked documents, collection health and maturity guidance",
     "assessments": "AI evidence assessments: per-file and windowed verdicts, review queues, control composites",
     "risk": "Risk register, custom risks, risk matrix and treatment",
     "vendors": "Third-party risk: vendors, research, assessments, certifications, compensating controls, action items",
@@ -54,7 +54,7 @@
     "scf_control_write": {
       "group": "controls",
       "title": "Scoped Controls (write)",
-      "description": "Change the organization's control scope (editor+; some methods admin): update or batch-update controls, scope or unscope a framework, set scope, basis, maturity, materiality or procedure overrides.",
+      "description": "Change the organization's control scope (editor+; some methods admin): update or batch-update controls, scope or unscope a framework, set scope, basis, maturity or materiality overrides.",
       "methods": {
         "update": "scf_update_scoped_control",
         "batch_update": "scf_batch_update_controls",
@@ -64,14 +64,13 @@
         "set_basis_override": "scf_set_control_basis_override",
         "set_framework_basis": "scf_set_framework_basis",
         "set_target_maturity": "scf_set_target_maturity",
-        "set_materiality": "scf_set_control_materiality",
-        "set_procedure": "scf_set_control_procedure"
+        "set_materiality": "scf_set_control_materiality"
       }
     },
     "scf_evidence_read": {
       "group": "evidence",
       "title": "Evidence (read)",
-      "description": "Read evidence: list records, one record with in-scope requiring controls, requiring controls alone, gaps, health, upcoming, frequency health, maturity and upgrade guidance, suggestions, task steps.",
+      "description": "Read evidence: records, one record with its requiring controls, requiring controls, gaps, health, upcoming, frequency health, maturity guidance, suggestions, task steps, linked documents.",
       "methods": {
         "list": "scf_list_evidence",
         "get": "scf_get_evidence",
@@ -84,17 +83,19 @@
         "item_maturity": "scf_get_evidence_item_maturity",
         "upgrade_recommendations": "scf_get_evidence_upgrade_recommendations",
         "suggestions": "scf_get_evidence_suggestions",
-        "task_steps": "scf_list_evidence_task_steps"
+        "task_steps": "scf_list_evidence_task_steps",
+        "documents": "scf_list_evidence_documents"
       }
     },
     "scf_evidence_write": {
       "group": "evidence",
       "title": "Evidence (write)",
-      "description": "Create or update evidence tracking records (editor+): create one from a catalog id, upsert one record's tracking fields, or batch-upsert up to 500 in one transaction. Pick with method.",
+      "description": "Write evidence tracking records (editor+): create one from a catalog id, upsert one record's fields, batch-upsert up to 500 in one transaction, or set a record's linked documents. Pick with method.",
       "methods": {
         "create": "scf_create_evidence",
         "update": "scf_update_evidence",
-        "batch_update": "scf_batch_update_evidence"
+        "batch_update": "scf_batch_update_evidence",
+        "set_documents": "scf_set_evidence_documents"
       }
     },
     "scf_evidence_file_read": {
@@ -377,7 +378,7 @@
     "scf_document_read": {
       "group": "documents",
       "title": "ISMS Documents (read)",
-      "description": "Read ISMS documents: list, one document, export, preview, history, a generated section, generation status, settings, available domains, generators. Pick with method.",
+      "description": "Read ISMS documents: list, one document, export, preview, history, a generated section, generation status, settings, domains, generators, linked evidence. Pick with method.",
       "methods": {
         "list": "scf_list_documents",
         "get": "scf_get_document",
@@ -388,7 +389,8 @@
         "generation_status": "scf_get_document_generation_status",
         "settings": "scf_get_document_settings",
         "domains": "scf_list_document_domains",
-        "generators": "scf_list_document_generators"
+        "generators": "scf_list_document_generators",
+        "linked_evidence": "scf_list_document_evidence"
       }
     },
     "scf_document_profile_read": {

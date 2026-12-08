@@ -8,8 +8,8 @@ Source: [`src/tools/evidence.ts`](../../src/tools/evidence.ts).
 
 > **Tool surface (v4).** The operations below are exposed as the following tools; pass the operation as `method`. Groups not in the core set appear after `scf_load_tools`. Full mapping: [`migration-consolidation.md`](../migration-consolidation.md).
 >
-> - `scf_evidence_read` (core): `list` = `scf_list_evidence`, `get` = `scf_get_evidence`, `requiring_controls` = `scf_get_evidence_requiring_controls`, `gaps` = `scf_list_evidence_gaps`, `health` = `scf_get_evidence_health`, `upcoming` = `scf_get_upcoming_evidence`, `frequency_health` = `scf_get_frequency_health`, `maturity_summary` = `scf_get_evidence_maturity`, `item_maturity` = `scf_get_evidence_item_maturity`, `upgrade_recommendations` = `scf_get_evidence_upgrade_recommendations`, `suggestions` = `scf_get_evidence_suggestions`, `task_steps` = `scf_list_evidence_task_steps`
-> - `scf_evidence_write` (core): `create` = `scf_create_evidence`, `update` = `scf_update_evidence`, `batch_update` = `scf_batch_update_evidence`
+> - `scf_evidence_read` (core): `list` = `scf_list_evidence`, `get` = `scf_get_evidence`, `requiring_controls` = `scf_get_evidence_requiring_controls`, `gaps` = `scf_list_evidence_gaps`, `health` = `scf_get_evidence_health`, `upcoming` = `scf_get_upcoming_evidence`, `frequency_health` = `scf_get_frequency_health`, `maturity_summary` = `scf_get_evidence_maturity`, `item_maturity` = `scf_get_evidence_item_maturity`, `upgrade_recommendations` = `scf_get_evidence_upgrade_recommendations`, `suggestions` = `scf_get_evidence_suggestions`, `task_steps` = `scf_list_evidence_task_steps`, `documents` = `scf_list_evidence_documents`
+> - `scf_evidence_write` (core): `create` = `scf_create_evidence`, `update` = `scf_update_evidence`, `batch_update` = `scf_batch_update_evidence`, `set_documents` = `scf_set_evidence_documents`
 > - `scf_evidence_file_read` (core): `list` = `scf_list_evidence_files`, `get` = `scf_get_evidence_file`, `validation` = `scf_get_evidence_validation`, `validation_summary` = `scf_get_evidence_validation_summary`
 > - `scf_evidence_file_write` (core): `review` = `scf_review_evidence_file`, `revalidate` = `scf_revalidate_evidence_file`, `delete` = `scf_delete_evidence_file`
 > - `scf_list_evidence_tasks` — unchanged (core)
@@ -17,7 +17,7 @@ Source: [`src/tools/evidence.ts`](../../src/tools/evidence.ts).
 > - `scf_assessment_read` (core): `file_assessment` = `scf_get_evidence_assessment`, `file_summary` = `scf_get_evidence_assessment_summary`, `review_queue` = `scf_get_assessment_review_queue`, `list_windows` = `scf_list_window_assessments`, `window` = `scf_get_window_assessment`, `window_versions` = `scf_get_window_assessment_versions`, `window_summary` = `scf_get_window_assessment_summary`, `control_composite` = `scf_get_control_assessment_composite`, `list_control_composites` = `scf_list_control_assessment_composites`
 > - `scf_assessment_write` (core): `assess_file` = `scf_trigger_evidence_assessment`, `assess_files_bulk` = `scf_bulk_assess_evidence`, `review_file_verdict` = `scf_review_evidence_assessment`, `assess_window` = `scf_trigger_window_assessment`, `assess_windows_bulk` = `scf_bulk_assess_windows`, `refresh_stale_windows` = `scf_refresh_stale_window_assessments`, `review_window` = `scf_review_window_assessment`, `review_window_verdict` = `scf_review_window_assessment_verdict`
 
-The 45 tools in this domain split into eight concerns:
+The 47 tools in this domain split into nine concerns:
 
 1. **CRUD & scope** — `scf_list_evidence`, `scf_get_evidence`, `scf_get_evidence_requiring_controls`, `scf_create_evidence`, `scf_update_evidence`, `scf_batch_update_evidence`, `scf_get_evidence_maturity`
 2. **Tasks** — `scf_list_evidence_tasks`, `scf_create_evidence_task`, `scf_update_evidence_task`, `scf_complete_evidence_task`, `scf_list_evidence_task_steps`, `scf_add_evidence_task_step`, `scf_tick_evidence_task_step`
@@ -27,6 +27,7 @@ The 45 tools in this domain split into eight concerns:
 6. **Windowed AI assessment** — `scf_trigger_window_assessment`, `scf_list_window_assessments`, `scf_get_window_assessment`, `scf_bulk_assess_windows`, `scf_get_window_assessment_summary`, `scf_refresh_stale_window_assessments`, `scf_review_window_assessment`, `scf_review_window_assessment_verdict`, `scf_get_window_assessment_versions` (and `scf_get_assessment_review_queue` with `tier=window`)
 7. **Cadence health & maturity guidance** — `scf_get_upcoming_evidence`, `scf_get_frequency_health`, `scf_get_evidence_item_maturity`, `scf_get_evidence_upgrade_recommendations`, `scf_get_evidence_suggestions`, `scf_list_evidence_gaps`, `scf_get_evidence_health`
 8. **Control assessment composites** — `scf_get_control_assessment_composite`, `scf_list_control_assessment_composites`
+9. **Linked documents** — `scf_list_evidence_documents`, `scf_set_evidence_documents`
 
 ---
 
@@ -60,6 +61,29 @@ Get system-aware collection suggestions for one evidence item: which tracked sys
 | ------------- | ------ | -------- | ------------------------------------------------------------- |
 | `org_id`      | string | Yes      | Organization ID (UUID) — get from `scf_list_organizations`    |
 | `evidence_id` | string | Yes      | Evidence ID (e.g., `E-RSK-02`) — get from `scf_list_evidence` |
+
+---
+
+## `scf_list_evidence_documents`
+
+List the generated documents linked to one evidence item, with type, lifecycle status and how each was linked (manual, suggested, migrated). Untracked: tracking_id null, no documents.
+
+| Parameter     | Type   | Required | Description                                                    |
+| ------------- | ------ | -------- | -------------------------------------------------------------- |
+| `org_id`      | string | Yes      | Organization UUID — obtain from scf_list_organizations         |
+| `evidence_id` | string | Yes      | Evidence ID (e.g., 'E-IAC-01') — obtain from scf_list_evidence |
+
+---
+
+## `scf_set_evidence_documents`
+
+Replace the documents linked to one tracked evidence item (editor+). `document_ids` is the whole linked set: ids left out are unlinked, so read `scf_list_evidence_documents` first and send the current ids plus the new ones. Any document type or lifecycle status. 409 if the item is untracked; 404 if a document is not this organization's.
+
+| Parameter      | Type     | Required | Description                                                                                                                                    |
+| -------------- | -------- | -------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| `org_id`       | string   | Yes      | Organization UUID — obtain from scf_list_organizations                                                                                         |
+| `evidence_id`  | string   | Yes      | Evidence ID (e.g., 'E-IAC-01') — obtain from scf_list_evidence; must be tracked                                                                |
+| `document_ids` | string[] | Yes      | Every document to be linked after this call (at most 200) — obtain ids from scf_list_documents. An unlinked document can be linked again later |
 
 ---
 

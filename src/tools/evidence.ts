@@ -765,6 +765,52 @@ export function registerEvidenceTools(server: McpServer) {
   );
 
   server.tool(
+    "scf_list_evidence_documents",
+    "List the generated documents linked to one evidence item, with type, lifecycle status and how each was linked (manual, suggested, migrated). Untracked: tracking_id null, no documents.",
+    {
+      org_id: z.string().uuid().describe("Organization UUID — obtain from scf_list_organizations"),
+      evidence_id: z.string().describe("Evidence ID (e.g., 'E-IAC-01') — obtain from scf_list_evidence"),
+    },
+    { title: "List Evidence Documents", readOnlyHint: true },
+    async ({ org_id, evidence_id }) => {
+      try {
+        const client = getClient();
+        const data = await client.get(`/organizations/${org_id}/evidence/${evidence_id}/documents`);
+        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.tool(
+    "scf_set_evidence_documents",
+    "Replace the documents linked to one tracked evidence item (editor+). Ids left out are unlinked: send current ids plus new ones. Any type or status. 409 untracked; 404 unknown document.",
+    {
+      org_id: z.string().uuid().describe("Organization UUID — obtain from scf_list_organizations"),
+      evidence_id: z
+        .string()
+        .describe("Evidence ID (e.g., 'E-IAC-01') — obtain from scf_list_evidence; must be tracked"),
+      document_ids: z
+        .array(z.string().uuid())
+        .max(200)
+        .describe(
+          "Every document to be linked after this call (at most 200) — obtain ids from scf_list_documents. An unlinked document can be linked again later",
+        ),
+    },
+    { title: "Set Evidence Documents", readOnlyHint: false, destructiveHint: false, idempotentHint: true },
+    async ({ org_id, evidence_id, document_ids }) => {
+      try {
+        const client = getClient();
+        const data = await client.put(`/organizations/${org_id}/evidence/${evidence_id}/documents`, { document_ids });
+        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
+
+  server.tool(
     "scf_batch_update_evidence",
     "Create or update up to 500 evidence tracking records in one transaction (write — editor role). Each upserts by evidence_id; only fields given change. Use instead of 500 scf_update_evidence calls.",
     {

@@ -38,8 +38,8 @@ src/
 ├── tools/                One register* function per domain; each server.tool() call
 │                         is one platform operation and becomes a method.
 │   ├── catalog.ts        10 tools — read-only SCF reference data, risk and threat catalogs
-│   ├── scoped-controls.ts 15 tools — per-org implementation tracking, basis, materiality
-│   ├── evidence.ts       45 tools — CRUD, batch, tasks, files, health, AI
+│   ├── scoped-controls.ts 14 tools — per-org implementation tracking, basis, materiality
+│   ├── evidence.ts       47 tools — CRUD, batch, tasks, files, health, AI
 │   │                     assessments (per-file + windowed)
 │   ├── risk.ts           19 tools — risk register, scoring, acceptance, custom risks
 │   ├── vendors.ts        23 tools — TPRM, AI research, certifications,
@@ -47,7 +47,7 @@ src/
 │   ├── organization.ts  12 tools — user, orgs, settings, audit, change cursor, work queues, notifications
 │   ├── capabilities.ts   19 tools — KSI themes, systems, capabilities, recipes
 │   ├── webhooks.ts       6 tools — webhook endpoints + deliveries
-│   ├── documents.ts      20 tools — ISMS doc generation, section merge
+│   ├── documents.ts      21 tools — ISMS doc generation, section merge
 │   │                     resolution, lifecycle, export, document profile, ISMS profile
 │   ├── engagements.ts    17 tools — audit engagement workspaces, frozen
 │   │                     scope, auditor access, structured queries
