@@ -29,14 +29,14 @@ describe("tool registration", () => {
   // bump the number here and in README.md (CI will already catch the README drift).
   const cases: Array<[string, (s: McpServer) => void, number]> = [
     ["catalog", registerCatalogTools, 10],
-    ["scoped-controls", registerScopedControlTools, 15],
-    ["evidence", registerEvidenceTools, 45],
+    ["scoped-controls", registerScopedControlTools, 14],
+    ["evidence", registerEvidenceTools, 47],
     ["risk", registerRiskTools, 19],
     ["vendors", registerVendorTools, 23],
     ["organization", registerOrganizationTools, 12],
     ["capabilities", registerCapabilityTools, 19],
     ["webhooks", registerWebhookTools, 6],
-    ["documents", registerDocumentTools, 20],
+    ["documents", registerDocumentTools, 21],
     ["engagements", registerEngagementTools, 17],
     ["engagement-reviews", registerEngagementReviewTools, 10],
     ["catalog-reconciliation", registerCatalogReconciliationTools, 9],
@@ -79,9 +79,9 @@ describe("tool registration", () => {
     });
   }
 
-  it("total tool count equals 257", () => {
+  it("total tool count equals 259", () => {
     const server = makeMockServer();
     for (const [, register] of cases) register(server);
-    expect(server.tool).toHaveBeenCalledTimes(257);
+    expect(server.tool).toHaveBeenCalledTimes(259);
   });
 });

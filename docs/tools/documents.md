@@ -9,7 +9,7 @@ reports a **conflict** rather than overwriting the edit, or marks a section
 itself; a document that has drifted from current org inputs is flagged `is_stale` and
 left alone.
 
-The 20 tools split into six concerns:
+The 21 tools split into seven concerns:
 
 1. **Discovery** — `scf_list_document_generators`, `scf_list_document_domains`
 2. **Configuration** — `scf_get_document_settings`, `scf_update_document_settings`
@@ -17,6 +17,7 @@ The 20 tools split into six concerns:
 4. **Reading and editing** — `scf_list_documents`, `scf_get_document`, `scf_update_document_section`, `scf_get_document_section_generated`, `scf_resolve_document_section`
 5. **Lifecycle and output** — `scf_transition_document`, `scf_get_document_history`, `scf_export_document`, `scf_preview_document`
 6. **Document structure and the ISMS profile** — `scf_list_document_scopes`, `scf_get_document_map`, `scf_preview_document_profile`, `scf_get_isms_profile`, `scf_update_isms_profile_section`
+7. **Linked evidence** — `scf_list_document_evidence` (the evidence items a document is linked to; links are set from the evidence side with `scf_set_evidence_documents`)
 
 > **Document profile:** the organization's document profile decides how controls are
 > grouped into policies, standards and procedures. Switching it with
@@ -39,7 +40,7 @@ Source: [`src/tools/documents.ts`](../../src/tools/documents.ts).
 
 > **Tool surface (v4).** The operations below are exposed as the following tools; pass the operation as `method`. Groups not in the core set appear after `scf_load_tools`. Full mapping: [`migration-consolidation.md`](../migration-consolidation.md).
 >
-> - `scf_document_read` (load `documents`): `list` = `scf_list_documents`, `get` = `scf_get_document`, `export` = `scf_export_document`, `preview` = `scf_preview_document`, `history` = `scf_get_document_history`, `section_generated` = `scf_get_document_section_generated`, `generation_status` = `scf_get_document_generation_status`, `settings` = `scf_get_document_settings`, `domains` = `scf_list_document_domains`, `generators` = `scf_list_document_generators`
+> - `scf_document_read` (load `documents`): `list` = `scf_list_documents`, `get` = `scf_get_document`, `export` = `scf_export_document`, `preview` = `scf_preview_document`, `history` = `scf_get_document_history`, `section_generated` = `scf_get_document_section_generated`, `generation_status` = `scf_get_document_generation_status`, `settings` = `scf_get_document_settings`, `domains` = `scf_list_document_domains`, `generators` = `scf_list_document_generators`, `linked_evidence` = `scf_list_document_evidence`
 > - `scf_document_profile_read` (load `documents`): `scopes` = `scf_list_document_scopes`, `map` = `scf_get_document_map`, `profile_preview` = `scf_preview_document_profile`, `isms_profile` = `scf_get_isms_profile`
 > - `scf_document_write` (load `documents`): `generate` = `scf_generate_documents`, `transition` = `scf_transition_document`, `update_section` = `scf_update_document_section`, `resolve_section` = `scf_resolve_document_section`, `update_settings` = `scf_update_document_settings`, `update_isms_profile` = `scf_update_isms_profile_section`
 
@@ -122,6 +123,17 @@ List generated ISMS documents (read — viewer role): lifecycle status, section 
 | `org_id`        | string | Yes      | Organization UUID — obtain from scf_list_organizations             |
 | `status`        | string | No       | Filter by lifecycle status (e.g. 'draft', 'approved', 'published') |
 | `document_type` | string | No       | Filter by document type (e.g. 'policy', 'procedure')               |
+
+---
+
+## `scf_list_document_evidence`
+
+List the evidence items one generated document is linked to, with how each was linked (manual, suggested, migrated) and when. Read.
+
+| Parameter     | Type   | Required | Description                                              |
+| ------------- | ------ | -------- | -------------------------------------------------------- |
+| `org_id`      | string | Yes      | Organization UUID — obtain from scf_list_organizations   |
+| `document_id` | string | Yes      | Generated document UUID — obtain from scf_list_documents |
 
 ---
 

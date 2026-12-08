@@ -1352,9 +1352,6 @@
     "PUT /api/organizations/{org_id}/scoped-controls/{scf_id}/materiality": {
       "verdict": "in"
     },
-    "PUT /api/organizations/{org_id}/scoped-controls/{scf_id}/procedure-document": {
-      "verdict": "in"
-    },
     "PUT /api/organizations/{org_id}/risk-assessments/{risk_code}/acceptance": {
       "verdict": "in"
     },
@@ -1595,6 +1592,15 @@
       "verdict": "in"
     },
     "POST /api/organizations/{org_id}/isms-metrics/by-ref/{ref}/results": {
+      "verdict": "in"
+    },
+    "GET /api/organizations/{org_id}/evidence/{evidence_id}/documents": {
+      "verdict": "in"
+    },
+    "PUT /api/organizations/{org_id}/evidence/{evidence_id}/documents": {
+      "verdict": "in"
+    },
+    "GET /api/organizations/{org_id}/documents/{document_id}/evidence": {
       "verdict": "in"
     }
   }

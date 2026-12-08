@@ -87,7 +87,7 @@ export function registerScopedControlTools(server: McpServer) {
         .default("scf_id")
         .describe(
           "Order: 'scf_id' (default), or 'weighting' — material controls first, then catalogue weighting highest first, then scf_id." +
-            " Rows also carry target_maturity, target_source (control | domain), target_maturity_reason, procedure_document_id, procedure_document_status," +
+            " Rows also carry target_maturity, target_source (control | domain), target_maturity_reason," +
             " last_validated_at, last_validated_by and last_validation_note",
         ),
       limit: z.number().int().min(1).max(200).default(50).describe("Page size (1–200, default 50)"),
@@ -140,7 +140,7 @@ export function registerScopedControlTools(server: McpServer) {
 
   server.tool(
     "scf_get_scoped_control",
-    "Get one scoped control: owner, notes, scope/basis/target/material overrides with reason, set_at and set_by, procedure_document_id, last validation. Identify by scf_id, not UUID.",
+    "Get one scoped control: owner, notes, scope/basis/target/material overrides with reason, set_at and set_by, last validation. Identify by scf_id, not UUID.",
     {
       org_id: z.string().uuid().describe("Organization UUID — obtain from scf_list_organizations"),
       scf_id: z
@@ -534,34 +534,6 @@ export function registerScopedControlTools(server: McpServer) {
         const data = await client.put(`/organizations/${org_id}/scoped-controls/${scf_id}/materiality`, {
           material,
           reason,
-        });
-        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
-      } catch (error) {
-        return errorResult(error);
-      }
-    },
-  );
-
-  server.tool(
-    "scf_set_control_procedure",
-    "Link one control to its signed-off procedure document, or null to unlink (write — editor+). The document must be this org's procedure, approved or published when linked (400 otherwise).",
-    {
-      org_id: z.string().uuid().describe("Organization UUID — obtain from scf_list_organizations"),
-      scf_id: z.string().describe("SCF control identifier in DOMAIN-NN format — obtain from scf_list_scoped_controls"),
-      document_id: z
-        .string()
-        .uuid()
-        .nullable()
-        .describe(
-          "Procedure document UUID — obtain from scf_list_documents; null unlinks. A later edit sends the document back to review; the link stays and scf_list_scoped_controls shows procedure_document_status",
-        ),
-    },
-    { title: "Set Control Procedure", readOnlyHint: false, destructiveHint: false },
-    async ({ org_id, scf_id, document_id }) => {
-      try {
-        const client = getClient();
-        const data = await client.put(`/organizations/${org_id}/scoped-controls/${scf_id}/procedure-document`, {
-          document_id,
         });
         return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
       } catch (error) {

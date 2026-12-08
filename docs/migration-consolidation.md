@@ -60,7 +60,6 @@ Grouped by exposed tool. _Core_ groups are loaded at startup; the rest load thro
 | `set_framework_basis` | `scf_set_framework_basis`        | `PUT /organizations/{…}/framework-scoping/{…}/basis`             |
 | `set_target_maturity` | `scf_set_target_maturity`        | `PUT /organizations/{…}/scoped-controls/{…}/target-maturity`     |
 | `set_materiality`     | `scf_set_control_materiality`    | `PUT /organizations/{…}/scoped-controls/{…}/materiality`         |
-| `set_procedure`       | `scf_set_control_procedure`      | `PUT /organizations/{…}/scoped-controls/{…}/procedure-document`  |
 
 ### `scf_evidence_read` (group `evidence`, core)
 
@@ -78,14 +77,16 @@ Grouped by exposed tool. _Core_ groups are loaded at startup; the rest load thro
 | `upgrade_recommendations` | `scf_get_evidence_upgrade_recommendations` | `GET /organizations/{…}/evidence/{…}/upgrade-recommendations` |
 | `suggestions`             | `scf_get_evidence_suggestions`             | `GET /organizations/{…}/evidence/{…}/suggestions`             |
 | `task_steps`              | `scf_list_evidence_task_steps`             | `GET /evidence-tasks/{…}/checklist`                           |
+| `documents`               | `scf_list_evidence_documents`              | `GET /organizations/{…}/evidence/{…}/documents`               |
 
 ### `scf_evidence_write` (group `evidence`, core)
 
-| `method`       | Was                         | Route                                             |
-| -------------- | --------------------------- | ------------------------------------------------- |
-| `create`       | `scf_create_evidence`       | `POST /organizations/{…}/evidence-tracking`       |
-| `update`       | `scf_update_evidence`       | `POST /organizations/{…}/evidence-tracking`       |
-| `batch_update` | `scf_batch_update_evidence` | `POST /organizations/{…}/evidence-tracking/batch` |
+| `method`        | Was                          | Route                                             |
+| --------------- | ---------------------------- | ------------------------------------------------- |
+| `create`        | `scf_create_evidence`        | `POST /organizations/{…}/evidence-tracking`       |
+| `update`        | `scf_update_evidence`        | `POST /organizations/{…}/evidence-tracking`       |
+| `batch_update`  | `scf_batch_update_evidence`  | `POST /organizations/{…}/evidence-tracking/batch` |
+| `set_documents` | `scf_set_evidence_documents` | `PUT /organizations/{…}/evidence/{…}/documents`   |
 
 ### `scf_evidence_file_read` (group `evidence`, core)
 
@@ -336,6 +337,7 @@ Unchanged: same name, no `method` parameter.
 | `settings`          | `scf_get_document_settings`          | `GET /organizations/{…}/documents/settings`                   |
 | `domains`           | `scf_list_document_domains`          | `GET /organizations/{…}/documents/domains`                    |
 | `generators`        | `scf_list_document_generators`       | `GET /organizations/{…}/documents/generators`                 |
+| `linked_evidence`   | `scf_list_document_evidence`         | `GET /organizations/{…}/documents/{…}/evidence`               |
 
 ### `scf_document_write` (group `documents`, load on demand)
 

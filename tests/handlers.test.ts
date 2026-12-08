@@ -312,7 +312,6 @@ describe("PIG parity tools call the platform routes they document", () => {
     ["scf_set_control_basis_override", "basis-override", { basis: "dsr", reason: "contract ended" }],
     ["scf_set_target_maturity", "target-maturity", { level: "L3", reason: "board target" }],
     ["scf_set_control_materiality", "materiality", { material: true, reason: "customer data" }],
-    ["scf_set_control_procedure", "procedure-document", { document_id: ID }],
   ])("%s PUTs to /scoped-controls/{scf_id}/%s", async (tool, suffix, body) => {
     await scoped.get(tool)!({ org_id: ORG, scf_id: CTRL, ...body });
     expect(calls[0]).toEqual({

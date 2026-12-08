@@ -475,4 +475,23 @@ export function registerDocumentTools(server: McpServer) {
       }
     },
   );
+
+  server.tool(
+    "scf_list_document_evidence",
+    "List the evidence items one generated document is linked to, with how each was linked (manual, suggested, migrated) and when. Read.",
+    {
+      org_id: z.string().uuid().describe("Organization UUID — obtain from scf_list_organizations"),
+      document_id: DOCUMENT_ID,
+    },
+    { title: "List Document Evidence", readOnlyHint: true },
+    async ({ org_id, document_id }) => {
+      try {
+        const client = getClient();
+        const data = await client.get(`/organizations/${org_id}/documents/${document_id}/evidence`);
+        return { content: [{ type: "text", text: JSON.stringify(data, null, 2) }] };
+      } catch (error) {
+        return errorResult(error);
+      }
+    },
+  );
 }
